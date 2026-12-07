@@ -3,7 +3,24 @@
 Issue #3. The measuring instrument that parsing (#1) and insight (#2) are judged
 against. One sample, built here, used by all three.
 
-## Numbers
+## December 6 rerun
+
+The same 20 supplied resumes (`resume-101` through `resume-120`) were scored
+against each build. The batch contains seven DOCX files and 13 PDFs. Its answer
+files are still drafts.
+
+| Build | Resumes with at least one incorrect field | Field accuracy |
+| --- | ---: | ---: |
+| Previous PR, `v12.3.23-industry` (`8c32722`) | 16 of 20 (80%) | 56.2% |
+| Latest main, `v12.3.50` (`7d00d5d`) | 17 of 20 (85%) | 53.2% |
+| Updated PR, `v12.3.51` | 15 of 20 (75%) | 58.9% |
+
+The full 45-fixture suite improved from 16 to 15 garbled resumes (35.6% to
+33.3%), with field accuracy rising from 78.7% to 80.0%. Every fixture that
+passed on the previous PR still passes. The current suite snapshot is
+`tests/baseline.json`.
+
+## Original 21-resume results
 
 Baseline: `v12.3.16-industry` (commit `87a0073`, the live site before any parser
 fix), scored over the 21-resume shared sample.
@@ -13,9 +30,9 @@ fix), scored over the 21-resume shared sample.
 | **Garble rate** | **76.2%** (16 of 21) | **9.5%** (2 of 21) | **down 66.7 points** |
 | Field accuracy | 66.2% (190/287) | 95.8% (275/287) | up 29.6 points |
 
-The snapshot is `tests/baseline.json`; every later change reports a delta
-against it. Report the **garble rate** — a resume with the job title in the
-employer field is wrong in the way that matters, even if most fields are fine.
+Report the **garble rate**, the share of resumes with at least one wrong field.
+A resume with a job title in the employer field still counts as garbled even if
+most of its other fields are correct.
 
 A real Word-exported resume (kept private, see below) went from 24 wrong fields
 and 20 unreadable characters to none.
@@ -52,12 +69,11 @@ Per resume, against a hand-written correct answer:
 
 A resume is **clean** only if every check passes.
 
-## Inputs: text and PDF
+## Inputs: text, PDF, and DOCX
 
-A fixture is `NAME.txt` or `NAME.pdf` plus `NAME.expected.json`. A PDF goes
-through the app's **own** `extractPdfTextFromFile()` using the same PDF.js
-version the site loads (3.11.174), so the line reconstruction users get is what
-is measured.
+A fixture is `NAME.txt`, `NAME.pdf`, or `NAME.docx` plus `NAME.expected.json`.
+PDFs use the app's `extractPdfTextFromFile()` and its PDF.js version (3.11.174).
+DOCX fixtures use the same Mammoth conversion and raw-text fallback as the app.
 
 PDF fixtures are made-up resumes built from HTML in `tests/fixtures/src/`, so
 anyone can read what they contain and rebuild them.
